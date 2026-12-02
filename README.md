@@ -30,7 +30,7 @@ Open Expo Go and scan the QR code. The app stays inside the Expo SDK 57 runtime,
 1. **Start** — Risk Assessment, or placeholders for Support Strength Advisor and the ROI calculator.
 2. **Methode** — RULA, REBA, NIOSH, or KIM. Verder stays disabled until one is selected.
 3. **Toestemming** — the person in frame agrees, and video stays on the device. Both boxes are required. This build states that it does not use the camera.
-4. **Opname** — still photo of a worker reaching to a shelf, with a stick figure locked to that photo. Start/stop, timer, and an exoskeleton toggle. The toggle lowers shoulder load and draws a gold brace. Shoulder and back joints run green → yellow → orange → red.
+4. **Opname** — still photo of a worker reaching to a shelf, with a stick figure locked to that photo. Start/stop, timer, and an exoskeleton toggle. The toggle lowers shoulder load and draws a gold brace, with a gold dot at the middle of each upper arm. Shoulder and back joints run green → yellow → orange → red. With the toggle on, the screen reads kilograms from Skelex's measured 360 UP and 360 FRONT tables (`src/pose/forceBlanket.ts`): arm angle comes from shoulder and elbow, and degrees outward is a control because this side view does not show that angle. The RULA numbers stay example data.
 5. **Rapport** — risk, score, analyse, conclusion, and a with/without comparison. Without the exoskeleton this matches the concept (Hoog Risico, score 6). With it, the result is illustrative (score 3).
 6. **Advies** — placeholder.
 
