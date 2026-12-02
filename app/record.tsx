@@ -9,7 +9,15 @@ import { ProgressBar } from '../src/components/ProgressBar';
 import { SkeletonOverlay } from '../src/components/SkeletonOverlay';
 import { formatDuration } from '../src/format';
 import { frameForPhoto, type Frame } from '../src/pose/frame';
-import { WORKER_IMAGE, workerPhoto } from '../src/pose/landmarks';
+import { LANDMARKS, WORKER_IMAGE, workerPhoto } from '../src/pose/landmarks';
+import {
+  formatDegrees,
+  formatKg,
+  productLabel,
+  stepOutward,
+  supportFromJoints,
+  type ExoProduct,
+} from '../src/pose/forceBlanket';
 import { shoulderLoadPercent, shoulderReductionPercent } from '../src/pose/simulatePose';
 import { colors } from '../src/theme';
 
@@ -20,6 +28,8 @@ export default function RecordScreen() {
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [product, setProduct] = useState<ExoProduct>('UP');
+  const [outward, setOutward] = useState(0);
   const recordingRef = useRef(false);
   const startedAtRef = useRef<number | null>(null);
 
@@ -45,6 +55,11 @@ export default function RecordScreen() {
   const frame: Frame = frameForPhoto(stage.width, stage.height, WORKER_IMAGE.width, WORKER_IMAGE.height);
   const load = shoulderLoadPercent(exoEnabled);
   const reduction = shoulderReductionPercent();
+  const support = supportFromJoints(
+    product,
+    outward,
+    Object.fromEntries(LANDMARKS.map((joint) => [joint.id, joint])),
+  );
 
   function startRecording() {
     startedAtRef.current = Date.now();
@@ -59,7 +74,7 @@ export default function RecordScreen() {
       startedAtRef.current == null ? 0 : Math.floor((Date.now() - startedAtRef.current) / 1000);
     setElapsed(seconds);
     setRecording(false);
-    finishRecording(seconds, exoEnabled);
+    finishRecording(seconds, exoEnabled, exoEnabled ? support : null);
     router.push('/report');
   }
 
@@ -135,10 +150,56 @@ export default function RecordScreen() {
         </View>
         <Text style={styles.legend}>Schouders en rug kleuren mee · groen, geel, oranje, rood</Text>
         {exoEnabled ? (
-          <Text style={styles.reduction}>−{reduction}% t.o.v. zonder exoskelet</Text>
+          <Text style={styles.reduction}>
+            {productLabel(product)} · {formatKg(support.raised.kg)} op de geheven biceps
+          </Text>
         ) : (
-          <Text style={styles.reductionSpacer}> </Text>
+          <Text style={styles.reduction}>−{reduction}% t.o.v. zonder exoskelet</Text>
         )}
+
+        {exoEnabled ? (
+          <View style={styles.blanket}>
+            <View style={styles.productRow}>
+              {(['UP', 'FRONT'] as const).map((item) => {
+                const selected = product === item;
+                return (
+                  <Pressable
+                    key={item}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => setProduct(item)}
+                    style={[styles.productChip, selected ? styles.productChipOn : null]}
+                  >
+                    <Text style={[styles.productText, selected ? styles.productTextOn : null]}>
+                      {productLabel(item)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={styles.outwardRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Minder graden opzij"
+                onPress={() => setOutward((current) => stepOutward(current, -1))}
+                style={styles.step}
+              >
+                <Text style={styles.stepText}>−</Text>
+              </Pressable>
+              <Text style={styles.outwardLabel}>
+                {formatDegrees(outward)} opzij · hangende arm {formatKg(support.low.kg)}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Meer graden opzij"
+                onPress={() => setOutward((current) => stepOutward(current, 1))}
+                style={styles.step}
+              >
+                <Text style={styles.stepText}>+</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
 
         <View style={[styles.toggleCard, exoEnabled ? styles.toggleOn : null]}>
           <View style={styles.toggleText}>
@@ -294,9 +355,60 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     minHeight: 18,
   },
-  reductionSpacer: {
-    minHeight: 18,
-    marginTop: 2,
+  blanket: {
+    marginTop: 8,
+    gap: 8,
+  },
+  productRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  productChip: {
+    flex: 1,
+    minHeight: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#3A3A40',
+    backgroundColor: '#141416',
+  },
+  productChipOn: {
+    backgroundColor: colors.greenDeep,
+    borderColor: colors.green,
+  },
+  productText: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  productTextOn: {
+    color: colors.white,
+  },
+  outwardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  step: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#242428',
+  },
+  stepText: {
+    color: colors.white,
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  outwardLabel: {
+    flex: 1,
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 16,
+    textAlign: 'center',
   },
   toggleCard: {
     marginTop: 8,

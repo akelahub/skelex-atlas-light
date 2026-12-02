@@ -71,6 +71,21 @@ export function SkeletonOverlay({ width, height, exo }: Props) {
         stroke={colors.gold}
         strokeWidth={Math.max(2, boneWidth * 0.85)}
       />
+      {exo
+        ? (['L', 'R'] as const).map((side) => {
+            const shoulder = point(`shoulder${side}`, width, height);
+            const elbow = point(`elbow${side}`, width, height);
+            return (
+              <Circle
+                key={`biceps-${side}`}
+                cx={(shoulder.x + elbow.x) / 2}
+                cy={(shoulder.y + elbow.y) / 2}
+                r={jointRadius * 0.85}
+                fill={colors.gold}
+              />
+            );
+          })
+        : null}
       {LANDMARKS.filter((joint) => joint.id !== 'head').map((joint) => {
         const color = jointColor(joint.id, exo) ?? colors.yellow;
         return (

@@ -17,6 +17,7 @@ import {
   scoreColumnLabel,
   type ScoreTone,
 } from '../src/mock/report';
+import { supportSentence } from '../src/pose/forceBlanket';
 import { colors } from '../src/theme';
 
 const TONE_COLOR: Record<ScoreTone, string> = {
@@ -28,7 +29,7 @@ const TONE_COLOR: Record<ScoreTone, string> = {
 export default function ReportScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { method, durationSec, usedExo, reset } = useAssessment();
+  const { method, durationSec, usedExo, support, reset } = useAssessment();
   const activeMethod: MethodId = method ?? 'RULA';
   const report = usedExo ? REPORT_WITH_EXO : REPORT_WITHOUT;
   const note = methodNote(activeMethod);
@@ -82,6 +83,7 @@ export default function ReportScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Met en zonder exoskelet</Text>
           <Text style={styles.intro}>{comparisonIntro(usedExo)}</Text>
+          {support ? <Text style={styles.note}>{supportSentence(support)} Ongeveer ±0,2 kg, geen RULA-score.</Text> : null}
           <View style={styles.tableHead}>
             <Text style={styles.headLabel}> </Text>
             <Text style={[styles.headValue, styles.colWithout]}>ZONDER</Text>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { MethodId } from '../mock/methods';
+import type { BlanketReading } from '../pose/forceBlanket';
 
 type AssessmentState = {
   method: MethodId | null;
@@ -11,6 +12,8 @@ type AssessmentState = {
   durationSec: number;
   /** Exoskeleton toggle at the moment the recording stopped. */
   usedExo: boolean;
+  /** Kilograms read from the Skelex blanket for the pose at Stop. */
+  support: BlanketReading | null;
   recorded: boolean;
 };
 
@@ -20,7 +23,7 @@ type AssessmentActions = {
   setDeviceConsent: (value: boolean) => void;
   acceptConsent: () => void;
   setExoEnabled: (value: boolean) => void;
-  finishRecording: (durationSec: number, usedExo: boolean) => void;
+  finishRecording: (durationSec: number, usedExo: boolean, support: BlanketReading | null) => void;
   reset: () => void;
 };
 
@@ -32,6 +35,7 @@ const initial: AssessmentState = {
   exoEnabled: false,
   durationSec: 0,
   usedExo: false,
+  support: null,
   recorded: false,
 };
 
@@ -48,8 +52,8 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
       setDeviceConsent: (deviceConsent) => setState((current) => ({ ...current, deviceConsent })),
       acceptConsent: () => setState((current) => ({ ...current, consentAccepted: true })),
       setExoEnabled: (exoEnabled) => setState((current) => ({ ...current, exoEnabled })),
-      finishRecording: (durationSec, usedExo) =>
-        setState((current) => ({ ...current, durationSec, usedExo, recorded: true })),
+      finishRecording: (durationSec, usedExo, support) =>
+        setState((current) => ({ ...current, durationSec, usedExo, support, recorded: true })),
       reset: () => setState(initial),
     }),
     [state],
